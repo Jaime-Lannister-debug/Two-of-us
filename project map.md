@@ -62,7 +62,7 @@
 | `styles/collections.css` | 封面、类型标签、进度与时长条补充 |
 | `styles/auth.css` | 未登录状态与登录区 |
 | `styles/profiles.css` | 左上角头像、昵称和菜单 |
-| `styles/travel-map.css` | 地图层级、瓦片失败状态和引导 |
+| `styles/travel-map.css` | 夜色底图、杏色足迹与粉色草稿、日期区间弹窗、地图层级和加载状态 |
 | `styles/details.css` | 游戏封面无遮挡、详情、酒店、环绕相册和大图 |
 | `styles/interactions.css` | 纪念日、瓶子、消息、未读徽标与窄屏样式 |
 
