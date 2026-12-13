@@ -30,3 +30,81 @@
 .map-guide {
   margin: -12px 0 26px;
 }
+
+/* 仅调色底图，保留地名对比度，标记、控件与署名独立着色。 */
+#map {
+  background: var(--panel);
+  color: #f6f2ee;
+  font: inherit;
+  border: 1px solid var(--line);
+  color-scheme: dark;
+}
+#map .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) saturate(.3) brightness(1.15) contrast(.84);
+}
+#map .leaflet-control-zoom {
+  margin: 16px;
+  border: 1px solid #ffffff24;
+  border-radius: 13px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px #0004;
+}
+#map .leaflet-control-zoom a {
+  width: 38px;
+  height: 38px;
+  background: #191a20f5;
+  border-color: #ffffff1c;
+  color: var(--accent);
+  font: 22px/38px system-ui, sans-serif;
+}
+#map .leaflet-control-zoom a:is(:hover, :focus-visible) {
+  background: #393238;
+}
+#map .leaflet-control-zoom a.leaflet-disabled {
+  color: var(--muted);
+}
+#map .leaflet-control-attribution {
+  background: #18191fea;
+  color: #cfccd0;
+  border-radius: 9px 0 0;
+  padding: 3px 9px;
+  font-size: 11px;
+}
+#map a {
+  color: var(--accent);
+}
+#map .leaflet-popup-content-wrapper,
+#map .leaflet-popup-tip {
+  background: #202127;
+  color: #f6f2ee;
+  box-shadow: 0 6px 24px #0005;
+}
+#map .leaflet-popup-content {
+  margin: 15px 30px 15px 17px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.5;
+}
+#map .leaflet-popup-content strong {
+  font-size: 15px;
+}
+#map .leaflet-popup-content span {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--accent);
+}
+#map .leaflet-popup-close-button {
+  top: 4px;
+  right: 3px;
+  color: #c4c2c7;
+}
+#map .trip-stop:hover,
+#map .trip-draft:hover {
+  stroke-width: 12;
+  fill: #fff2dd;
+}
+#map .trip-draft:hover {
+  stroke: #e8a4b4;
+  fill: #ffdae4;
+}

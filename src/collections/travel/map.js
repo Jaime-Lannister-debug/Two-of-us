@@ -1,6 +1,7 @@
 // 旅行地图、选点和底图状态。
 import { $, esc, toast } from '../../core/dom.js';
 import { coordinate } from '../../core/numbers.js';
+import { travelDates } from '../model.js';
 export function createCollectionsTravelMap(app) {
   const store = app.state;
   function initMap(arr) {
@@ -48,15 +49,20 @@ export function createCollectionsTravelMap(app) {
     );
     points.forEach((r) =>
       window.L.circleMarker([Number(r.lat), Number(r.lng)], {
-        radius: 9,
+        className: 'trip-stop',
+        radius: 8,
         color: '#efb994',
         fillColor: '#efb994',
-        fillOpacity: 0.85,
-        weight: 3,
+        opacity: 0.28,
+        fillOpacity: 1,
+        weight: 8,
         bubblingMouseEvents: false,
       })
         .addTo(store.map)
-        .bindPopup(esc(r.title) + '<br>' + esc(r.date)),
+        .bindPopup(
+          `<strong>${esc(r.title)}</strong><span>${esc(travelDates(r))}</span>`,
+          { maxWidth: 220, offset: [0, -7] },
+        ),
     );
     if (points.length > 1)
       store.map.fitBounds(
@@ -64,10 +70,11 @@ export function createCollectionsTravelMap(app) {
         {
           padding: [45, 45],
           maxZoom: 7,
+          animate: false,
         },
       );
     else if (points.length === 1)
-      store.map.setView([Number(points[0].lat), Number(points[0].lng)], 9);
+      store.map.setView([Number(points[0].lat), Number(points[0].lng)], 9, { animate: false });
     let draftMarker = null;
     function showDraft() {
       if (draftMarker) store.map.removeLayer(draftMarker);
@@ -75,11 +82,13 @@ export function createCollectionsTravelMap(app) {
         draftMarker = window.L.circleMarker(
           [store.selectedTripPoint.lat, store.selectedTripPoint.lng],
           {
-            radius: 10,
+            className: 'trip-draft',
+            radius: 9,
             color: '#e8a4b4',
             fillColor: '#e8a4b4',
-            fillOpacity: 0.6,
-            weight: 3,
+            opacity: 0.35,
+            fillOpacity: 1,
+            weight: 8,
             bubblingMouseEvents: false,
           },
         )
