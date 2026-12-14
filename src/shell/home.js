@@ -28,7 +28,7 @@ export function bindScene(app,records){
   function show(){
     hero.querySelector('img')?.remove();
     if(i<0)return;
-    const img=new Image();img.alt='';img.src=images[i];img.className='scene-img';hero.prepend(img);
+    const img=new Image();img.alt='';app.events.listen(img,"error",()=>img.remove(),{once:true});img.src=images[i];img.className='scene-img';hero.prepend(img);
   }
   button.onclick=()=>{i=i+1===images.length?-1:i+1;show();try{localStorage.setItem(key,images[i]||'')}catch{}};
   show();

@@ -1,4 +1,5 @@
 // 条目详情页及图片大图操作。
+import { reviews } from './reviews.js';
 import { $, esc } from '../core/dom.js';
 import { travelPhotos, cats, status, travelDates } from './model.js';
 export function createCollectionsDetails(app) {
@@ -71,8 +72,19 @@ export function createCollectionsDetails(app) {
         finally{store.writeBusy=false;quick.disabled=false}
       };
     }
+    if((item.cat==="game"||item.cat==="film") && (item.startedOn||item.finishedOn||Number(item.replays))){
+      const dates=document.createElement("p");
+      dates.textContent="首次 "+(item.startedOn||"未填")+" · 完成 "+(item.finishedOn||"未填")+" · 重温 "+(Number(item.replays)||0)+" 次";
+      host.append(dates);
+    }
+    void reviews(app,item,host);
     bindDetailImages();
     if (item.cat === 'travel') {
+      if(item.stops?.length){
+        const route=document.createElement('p');
+        route.textContent='途经 · '+[...item.stops.map(p=>p.name),item.place].filter(Boolean).join(' → ');
+        host.prepend(route);
+      }
       $('#travelUploadButton').onclick = () => $('#travelPhotoUpload').click();
       $('#travelPhotoUpload').onchange = (e) =>
         void app.actions.uploadTravelPhotos(id, [...e.target.files]);

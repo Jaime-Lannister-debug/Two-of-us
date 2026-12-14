@@ -21,6 +21,17 @@ try{
  await db.query("insert into public.milestones(shared_id,title,date) values($1,'纪念','2020-01-01')",[space]);
  const parent=(await db.query('select id from public.milestones')).rows[0].id;
  await rpc('save_milestone_memory',[space,parent,m,0,'2020-01-01','活动','感想','[]']);
+ const categories=(await rpc('ledger_bootstrap',[space])).categories;
+ const payload={kind:'expense',scope:'shared',purpose:'romance',amount_minor:'12001',payer_user_id:A,split_method:'equal',category_id:categories.find(c=>c.kind==='expense').id,occurred_on:'2026-01-15',description:'旅行',trip:item,recurring:true};
+ const tx=uuid();
+ await rpc('ledger_save',[space,tx,0,uuid(),payload]);
+ assert.equal(await rpc('life_trip',[space,item]),'12001');
+ assert.equal((await rpc('life_month',[space,'2026-01-01',50000,false])).balance,'6000');
+ await login(B);assert.equal((await rpc('life_month',[space,'2026-01-01'])).balance,'-6000');
+ await rpc('life_rate',[space,item,8,'好']);
+ await login(A);assert.equal((await rpc('life_rate',[space,item,9,'喜欢'])).length,2);
+ await rpc('ledger_save',[space,tx,1,uuid(),{...payload,trip:null}]);
+ assert.equal(await rpc('life_trip',[space,item]),'0');
  const doc=await rpc('life_backup',[space]);
  await db.exec('delete from public.milestones;delete from public.shared_items');
  await login(C);await assert.rejects(rpc('life_bin',[space]));await assert.rejects(rpc('life_backup',[space]));
@@ -33,5 +44,16 @@ try{
  assert.equal((await rpc('life_backup',[space,JSON.stringify(doc)])).restored,0);
  await db.exec("reset role;update private.life_trash set removed=now()-interval '31 days'");
  await login(B);assert.equal((await rpc('life_bin',[space])).length,0);
+ await login(A);
+ const letter=uuid();
+ await rpc('life_mail',[space,'send',letter,'2100-01-01','未来可见',null,false]);
+ await login(B);
+ assert(!JSON.stringify(await rpc('life_mail',[space])).includes('未来可见'));
+ await assert.rejects(rpc('life_mail',[space,'read',letter]));
+ await db.exec("reset role;update private.life_letters set opens=current_date");
+ await login(C);await assert.rejects(rpc('life_mail',[space,'read',letter]));
+ await login(A);await assert.rejects(rpc('life_mail',[space,'read',letter]));
+ await login(B);assert.equal((await rpc('life_mail',[space,'read',letter])).body,'未来可见');
+ assert.equal((await rpc('life_mail',[space]))[0].unread,false);
  console.log('PASS: 回收站跨成员恢复、过期、备份补缺与篡改拒绝');
 }finally{await db.close()}

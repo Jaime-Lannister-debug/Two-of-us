@@ -57,6 +57,7 @@ export function createProfilesController(app) {
         avatar: profileAvatar(p.avatar),
       }));
       renderPeople();
+      app.actions.refreshMilestoneHome();
       $('#profileHint').textContent = '';
       if (!store.profilesChannel) {
         const reload = () => {

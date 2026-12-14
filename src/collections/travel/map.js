@@ -6,6 +6,24 @@ export function createCollectionsTravelMap(app) {
   const store = app.state;
   function initMap(arr) {
     const container = $('#map');
+    if(!window.L && !container.dataset.requested){
+      container.dataset.requested="1";
+      if(!document.querySelector("#mapCss")){
+        const css=document.createElement("link");css.id="mapCss";css.rel="stylesheet";
+        css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+        document.head.prepend(css);
+      }
+      container.textContent="地图组件未加载，正在连接…";
+      store.mapScript ||= new Promise((resolve,reject)=>{
+        const script=document.createElement("script");
+        script.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+        script.onload=resolve;script.onerror=reject;document.head.append(script);
+      });
+      store.mapScript.catch(()=>{store.mapScript=null}).then(()=>{
+        if(container.isConnected && container===$("#map"))initMap(arr);
+      });
+      return;
+    }
     if (!window.L) {
       container.innerHTML =
         '<p style="padding:35px">地图组件未加载，请检查网络后刷新。下方时间线仍可查看和编辑行程。</p>';
@@ -42,12 +60,20 @@ export function createCollectionsTravelMap(app) {
       }
     });
     tiles.addTo(store.map);
-    const points = arr.filter(
+    const routePoints=[];
+    for(const item of arr){
+      const stops=item.stops||[];
+      routePoints.push(...stops.map(p=>({...item,...p,title:p.name})));
+      const path=stops.map(p=>[p.lat,p.lng]);
+      if(coordinate(item.lat,90)!==undefined && coordinate(item.lng,180)!==undefined)path.push([item.lat,item.lng]);
+      if(path.length>1)window.L.polyline(path,{interactive:false,color:'#efb994',weight:2,dashArray:'4 7'}).addTo(store.map);
+    }
+    const points = [...arr,...routePoints].filter(
       (r) =>
         coordinate(r.lat, 90) !== undefined &&
         coordinate(r.lng, 180) !== undefined,
     );
-    const places=new Set(points.map(r=>r.place||r.title));
+    const places=new Set(points.map(r=>r.name||r.place||r.title));
     const info=document.createElement('div');
     info.className='map-info';
     info.textContent=points.length+' 个标记 · '+places.size+' 个地点';

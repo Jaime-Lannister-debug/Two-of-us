@@ -1,4 +1,5 @@
 // 收藏数据契约、兼容解码与字段校验。
+import { validStops } from './travel/stops.js';
 import { clamp, finiteNumber, coordinate } from '../core/numbers.js';
 import { MAX_COVER_DATA_LENGTH } from '../core/config.js';
 import { qqShareInfo } from './music-link.js';
@@ -159,8 +160,9 @@ function decodeRow(row) {
   }
   item.title ||= '未命名条目';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(item.date)) item.date = '';
-  for (const key of ['endDate', 'hotels', 'photos', 'musicUrl'])
+  for (const key of ['endDate', 'hotels', 'photos', 'musicUrl', 'startedOn', 'finishedOn', 'replays'])
     item[key] = value[key];
+  if(cat==="travel")item.stops=validStops(value.stops);
   item.thumb=imageAddress(value.thumb);
   item.coverWrap = value.coverWrap === true;
   item.genres = parseGenres(value.genres);

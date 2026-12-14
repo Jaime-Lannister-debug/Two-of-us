@@ -11,6 +11,7 @@ export function createShellNavigation(app) {
     );
     app.timers.clearTimeout(store.searchDebounce);
     store.query = $("#search").value = "";
+    store.diaryOpen=false;
     store.order="";
     store.page = p;
     store.filter = "全部";
@@ -37,6 +38,13 @@ export function createShellNavigation(app) {
     if(store.returnY) window.scrollTo(0,store.returnY);
   }
   function initNavigation() {
+    app.events.listen(document,"visibilitychange",()=>{
+      if(document.hidden&&store.diaryOpen){
+        store.diaryOpen=false;
+        if($("#photoLightbox")?.open)$("#photoLightbox").close();
+        app.actions.render();
+      }
+    });
     const sheet=$("#mobileSheet");
     $("#dock").onclick=e=>{
       const {target,panel}=e.target.dataset;

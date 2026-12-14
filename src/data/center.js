@@ -1,3 +1,4 @@
+import { decimal } from '../ledger/money.js';
 import { $, esc, toast } from '../core/dom.js';
 import { decodeRow, travelPhotos } from '../collections/model.js';
 import { ledgerReceipts } from '../ledger/receipts.js';
@@ -17,11 +18,11 @@ export function ledgerCSV(doc) {
   const names = new Map((doc.shared_profiles || []).map(p => [p.user_id,p.nickname]));
   const rows = [['日期','收支','金额','性质','用途','分类','二级分类','支付或收款','说明','备注','支付方式','记录人','分摊']];
   for (const e of doc.ledger_entries || []) {
-    rows.push([e.occurred_on,e.kind==='expense'?'支出':'收入',(e.amount_minor/100).toFixed(2),
+    rows.push([e.occurred_on,e.kind==='expense'?'支出':'收入',decimal(e.amount_minor),
       e.scope==='shared'?'一起':'各自',({self:'自己',romance:'恋爱'})[e.purpose]||'未分类',
       categories.get(e.category_id),categories.get(e.subcategory_id),names.get(e.payer_user_id)||e.payer_user_id,
       e.description,e.notes,e.payment_method,names.get(e.created_by)||e.created_by,
-      (doc.ledger_allocations||[]).filter(a=>a.entry_id===e.id).map(a=>(names.get(a.user_id)||a.user_id)+' '+(a.amount_minor/100).toFixed(2)).join('；')]);
+      (doc.ledger_allocations||[]).filter(a=>a.entry_id===e.id).map(a=>(names.get(a.user_id)||a.user_id)+' '+decimal(a.amount_minor)).join('；')]);
   }
   return '\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/^(?=\s*[=+@-])/,"'").replaceAll('"','""')+'"').join(',')).join('\r\n');
 }
@@ -70,6 +71,19 @@ export function createCenter(app) {
       }
       if(action==='import'){
         const doc=JSON.parse(await file.text());guard();
+        if(doc?.version===1 && doc.shared_id===space && Array.isArray(doc.items)){
+          const missing=new Map();
+          for(const item of doc.items){
+            if(!/^[0-9a-f-]{36}$/i.test(item?.id)||s.rawRows.has(item.id))continue;
+            const {id,...rest}=decodeRow({id:item.id,content:JSON.stringify(item)});
+            missing.set(id,{id,shared_id:space,content:JSON.stringify(rest)});
+          }
+          if(!missing.size){status.textContent='没有缺失的收藏。';return}
+          if(!confirm('以当前账号补回 '+missing.size+' 条旧版收藏？')){status.textContent='已取消';return}
+          const {error}=await s.cloud.from('shared_items').insert([...missing.values()]);
+          guard();if(error)throw error;
+          await app.actions.loadSharedItems();status.textContent='旧版收藏已补回。';return;
+        }
         if(doc?.version!==2 || doc.shared_id!==space)throw Error('请选择本空间的 V2 完整备份。');
         if(!confirm('从 '+doc.exported_at+' 补回缺失记录？已存在的记录不会被覆盖。')){status.textContent='已取消';return}
         const result=await rpc('life_backup',{p_restore:doc});
@@ -81,7 +95,7 @@ export function createCenter(app) {
       guard();
       const doc=await rpc('life_backup'), prefix='two-us-'+doc.exported_at.slice(0,10);
       if(action==='photos'){
-        const links=new Set((doc.shared_items||[]).flatMap(x=>{const r=decodeRow(x);return [...travelPhotos(r),r.coverImage]}).concat((doc.milestone_memories||[]).flatMap(x=>x.photos)));
+        const links=new Set((doc.shared_items||[]).flatMap(x=>{const r=decodeRow(x);return [...travelPhotos(r),r.coverImage,r.thumb]}).concat((doc.milestone_memories||[]).flatMap(x=>x.photos),(doc.opened_letters||[]).map(x=>x.photo)));
         const sources=[...links].filter(x=>x?.startsWith(R2_PUBLIC_BASE_URL+'/')||x?.startsWith('data:image/'));
         const jobs=[...sources.map(url=>({url})),...(doc.ledger_receipts||[]).map(x=>({receipt:x.entry_id}))];
         const folder=await dir.getDirectoryHandle(prefix+'-'+crypto.randomUUID().slice(0,8),{create:true});

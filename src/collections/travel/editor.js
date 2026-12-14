@@ -1,4 +1,5 @@
 // 旅行日期区间与多家酒店编辑器。
+import { stopsEditor } from './stops.js';
 import { $, esc, toast } from '../../core/dom.js';
 export function createCollectionsTravelEditor(app) {
   const store = app.state;
@@ -52,6 +53,7 @@ export function createCollectionsTravelEditor(app) {
       };
     }
     draw();
+    stopsEditor(item,app);
     const start = $('[name=date]'),
       end = $('[name=endDate]');
     end.min = start.value;

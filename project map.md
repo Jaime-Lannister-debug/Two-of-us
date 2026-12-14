@@ -38,6 +38,12 @@
 | V2.3 缩略图与同步 | src/media/covers.js、src/data/items.js | 新封面双图、实时增改、删除重查 | cover-upload |
 | V2.3 满瓶归档 | src/interactions/moods-page.js、supabase/10-life.sql | 每百颗封存，随机展开 | together-ui |
 | V2.3 进度和地图 | src/collections/details.js、src/collections/travel/map.js | 详情快捷推进、地点数与图卡 | details-and-music |
+| V3.0 时光轴、年报、未来信 | `src/interactions/journal.js`、supabase/10-life.sql | initJournal、life_mail，收件人和北京时间校验 | tests/life-db.mjs |
+| 月预算与结算、重复记账 | `src/ledger/planning.js`、src/ledger/editor.js | 月报、上月模板与旅行关联 | life-db |
+| 双人评分 | `src/collections/reviews.js` | 详情页、life_rate | life-db |
+| 本机日记 PIN | `src/shell/diary.js` | 仅本机遮挡，非云端访问控制 | 日记入口 |
+| 日记遮挡、随机电影与重温日期 | src/collections/list.js、src/collections/editor.js | 切后台重新遮挡、详情与编辑 | UI 回归 |
+| 旅行城市与途经站 | `src/collections/travel/stops.js` | stopsEditor、地图虚线、Open-Meteo | 旅行表单 |
 | 旅行地图 | `src/collections/travel/map.js` | `initMap()`；OSM 瓦片、有效零坐标、选点草稿 | `styles/travel-map.css`、`tests/travel-map.mjs` |
 | 旅行日期区间 / 多酒店 | `src/collections/travel/editor.js` | `setupTravelEditor()`；表单提交仍在收藏编辑器统一校验 | `tests/details-and-music.mjs`、`tests/ui-parity.mjs` |
 | 旅行相册 | `src/collections/travel/gallery.js` | `uploadTravelPhotos()`、`removeTravelPhoto()`；含封面最多十张；通过原编辑 RPC 保存 URL | `tests/details-and-music.mjs` |

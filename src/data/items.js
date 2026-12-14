@@ -20,7 +20,7 @@ export function createDataItems(app) {
       for (let start = 0; ; start += 500) {
         const { data, error } = await store.cloud
           .from('shared_items')
-          .select('id,content,shared_id,created_by,created_at')
+          .select('id,content,shared_id,created_by,created_at,updated_at')
           .eq('shared_id', app.config.SHARED_ID)
           .order('created_at', {
             ascending: true,

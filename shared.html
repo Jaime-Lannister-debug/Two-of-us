@@ -8,10 +8,6 @@
       name="description"
       content="收藏两个人的电影、音乐、游戏、旅途与亲密时光。"
     />
-    <link
-      rel="stylesheet"
-      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    />
     <link rel="stylesheet" href="./styles/app.css" />
   </head>
   <body>
@@ -136,7 +132,7 @@
         ><button id="moodBottles" type="button">
           ✧ 心情瓶子 <span id="moodsUnread" class="unread-badge" hidden></span>
         </button>
-        <p id="togetherHint" role="status"></p>
+        <button id="journalNav" type="button">时光轴与信箱</button><p id="togetherHint" role="status"></p>
       </div>
       <div class="aside-label">OUR COLLECTIONS</div>
       <button class="listnav" data-list="wish">
@@ -193,6 +189,10 @@
       </div>
     </main>
 
+    <dialog class="social-dialog" id="journal" aria-labelledby="journalTitle">
+      <form method="dialog" class="social-dialog-head"><h2 id="journalTitle">我们的时光</h2><button class="btn secondary">关闭</button></form>
+      <div id="journalTabs" class="social-actions"><button class="chip" data-view="timeline">时光轴</button><button class="chip" data-view="year">年度报告</button><button class="chip" data-view="mail">未来信箱</button></div>
+      <p role="status" id="journalStatus"></p><div id="journalBody"></div></dialog>
     <dialog class="social-dialog" id="center" aria-labelledby="centerTitle">
       <form method="dialog" class="social-dialog-head"><h2 id="centerTitle">数据管理</h2><button class="btn secondary">关闭</button></form>
       <p>备份含个人记录与账目，请妥善保管。JSON 保存数据及图片引用，照片需另存。</p>
@@ -208,8 +208,8 @@
       <button class="btn">保存新密码</button><p id="resetMsg" role="status"></p></form></dialog>
     <div id="featureDialogs"></div>
     <script src="./supabase-config.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+
     <script type="module" src="./src/main.js"></script>
   </body>
 </html>

@@ -12,6 +12,9 @@ export function createAuthController(app) {
     );
     if (!user) {
       app.actions.clearCenter();
+      for(const dialog of [$("#journal"),$("#mobileSheet"),$("#resetDialog")])if(dialog.open)dialog.close();
+      $("#journalBody").replaceChildren();
+      $("#journalNav").textContent="时光轴与信箱";
       app.actions.resetLedger();
       app.actions.cancelImageUploads();
       app.actions.resetTogether();
@@ -27,7 +30,7 @@ export function createAuthController(app) {
     }
     if (!user) {
       if ($("#photoLightbox")?.open) $("#photoLightbox").close();
-      store.records = [];
+      store.diaryOpen=false;store.records = [];
       store.selectedTripPoint = null;
       store.rawRows.clear();
       $("#modal").hidden = true;
@@ -151,6 +154,7 @@ export function createAuthController(app) {
       } catch(e) { $("#resetMsg").textContent = friendlyError(e); }
     };
     $("#resetDialog").onclose = () => $("#resetForm").reset();
+    app.actions.initJournal();
     app.actions.initLedgerUI();
     app.actions.initPeopleUI();
     app.actions.initTogetherUI();

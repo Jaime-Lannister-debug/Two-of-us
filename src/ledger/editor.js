@@ -14,6 +14,7 @@ export function ledgerEditor(app, state, data, receipts, reload, label) {
       "beforeend",
       `<dialog id="ledgerEditor" class="ledger-dialog" aria-labelledby="ledgerEditorTitle" aria-modal="true"><div class="ledger-dialog-head"><h2 id="ledgerEditorTitle">记一笔账</h2><button type="button" class="btn secondary" id="ledgerEditorClose">关闭</button></div><form id="ledgerForm"><fieldset id="ledgerFields"><div class="formgrid">${select("ledgerKind", "收支类型", option("expense", "支出") + option("income", "收入"))}<label class="field">金额（元，必填）<input id="ledgerAmount" inputmode="decimal" required maxlength="14" placeholder="0.00"></label>${select("ledgerScope", "消费性质（必填）", option("shared", "一起消费") + option("personal", "各自消费"))}${select("ledgerPurpose", "消费用途（必填）", option("", "请选择消费用途") + option("self", "自己消费") + option("romance", "恋爱消费"))}<p class="field full subtitle">消费用途与一起／各自消费、付款人和分摊方式独立；收入也可按用途归类。</p>${select("ledgerPayer", "付款人 / 收款人", "")}<div id="ledgerOwnerGroup">${select("ledgerOwner", "这笔账属于谁", "")}</div><div id="ledgerSplitGroup">${select("ledgerSplit", "共同金额分配", option("equal", "两人平摊") + option("custom", "自定义金额"))}</div><div class="field full" id="ledgerCustom"></div><p class="field full subtitle" id="ledgerSplitHint"></p>${select("ledgerCategory", "一级分类（必填）", "")}${select("ledgerSubcategory", "二级分类（可选）", "")}<label class="field">自定义一级分类<input id="ledgerNewCategory" maxlength="40" placeholder="输入新分类名称"><button type="button" class="btn secondary" id="ledgerAddCategory">添加一级分类</button></label><label class="field">自定义二级分类<input id="ledgerNewSubcategory" maxlength="40" placeholder="添加到当前一级分类"><button type="button" class="btn secondary" id="ledgerAddSubcategory">添加二级分类</button></label><label class="field">发生日期（必填）<input id="ledgerDate" type="date" min="1900-01-01" required></label>${select("ledgerPayment", "支付方式（可选）", payment.map((v) => option(v, v || "未填写")).join(""))}<label class="field full">说明（必填）<input id="ledgerDescription" required maxlength="120" placeholder="简短描述这笔账"></label><label class="field full">备注（可选）<textarea id="ledgerNotes" maxlength="2000" rows="3"></textarea></label><label class="field full">小票 / 凭证（可选）<input id="ledgerReceiptFile" type="file" accept="image/jpeg,image/png,image/webp"><span class="subtitle" id="ledgerReceiptStatus"></span></label><button type="button" id="ledgerRemoveReceipt" class="btn secondary">移除本笔账的凭证引用</button></div></fieldset><p id="ledgerFormStatus" role="status"></p><button type="submit" id="ledgerSave" class="btn">保存账目</button></form></dialog><dialog id="ledgerDetail" class="ledger-dialog" aria-labelledby="ledgerDetailTitle" aria-modal="true"><div class="ledger-dialog-head"><h2 id="ledgerDetailTitle">账目详情</h2><button type="button" id="ledgerDetailClose" class="btn secondary">关闭</button></div><div id="ledgerDetailContent"></div></dialog>`,
     );
+    $("#ledgerFields").insertAdjacentHTML("beforeend",'<label class="field">关联旅行<select id="entryTrip"></select></label><label class="field">重复记账<select id="entryRepeat"><option value="">不重复</option><option value="month">每月提醒 · 确认后入账</option></select></label>');
     $("#ledgerForm").onsubmit = save;
     $("#ledgerEditorClose").onclick = close;
     $("#ledgerDetailClose").onclick = () => $("#ledgerDetail").close();
@@ -88,7 +89,7 @@ export function ledgerEditor(app, state, data, receipts, reload, label) {
       : "未附凭证。";
     $("#ledgerRemoveReceipt").hidden = !state.receiptKey;
   }
-  function open(entry = null) {
+  function open(entry = null, copy=false) {
     if (!state.member) return;
     if (!state.ready || state.people.length !== 2) {
       toast("账本正在加载，或对方尚未加入共享空间。");
@@ -100,7 +101,7 @@ export function ledgerEditor(app, state, data, receipts, reload, label) {
     }
     mount();
     state.trigger = document.activeElement;
-    state.editing = entry
+    state.editing = entry && !copy
       ? structuredClone(entry)
       : { id: crypto.randomUUID(), version: 0 };
     state.requestId = "";
@@ -108,7 +109,7 @@ export function ledgerEditor(app, state, data, receipts, reload, label) {
     $("#ledgerForm").reset();
     $("#ledgerFields").disabled = false;
     $("#ledgerSave").disabled = false;
-    $("#ledgerEditorTitle").textContent = entry ? "编辑我的账目" : "记一笔账";
+    $("#ledgerEditorTitle").textContent = entry && !copy ? "编辑我的账目" : "记一笔账";
     const people = state.people
       .map((p) => option(p.user_id, label(p.user_id)))
       .join("");
@@ -122,10 +123,16 @@ export function ledgerEditor(app, state, data, receipts, reload, label) {
     $("#ledgerSplit").value =
       entry?.split_method === "custom" ? "custom" : "equal";
     $("#ledgerAmount").value = entry ? decimal(entry.amount_minor) : "";
-    $("#ledgerDate").value = entry?.occurred_on || bookToday();
+    $("#ledgerDate").value = copy ? bookToday() : entry?.occurred_on || bookToday();
     $("#ledgerDate").max = bookToday();
     $("#ledgerDescription").value = entry?.description || "";
     $("#ledgerNotes").value = entry?.notes || "";
+    const trips=app.state.records.filter(r=>r.cat==="travel");
+    $("#entryTrip").innerHTML=option("","不关联")+trips.map(t=>option(t.id,t.title)).join("");
+    if(entry?.trip && !trips.some(r=>r.id===entry.trip))
+      $("#entryTrip").insertAdjacentHTML("beforeend",option(entry.trip,"原关联旅行"));
+    $("#entryTrip").value=entry?.trip||"";
+    $("#entryRepeat").value=entry?.recurring?"month":"";
     $("#ledgerPayment").value = entry?.payment_method || "";
     categories(entry?.category_id, entry?.subcategory_id || "");
     $("#ledgerCustom").innerHTML = state.people
@@ -135,7 +142,7 @@ export function ledgerEditor(app, state, data, receipts, reload, label) {
       )
       .join("");
     $("#ledgerOwner").onchange = splitFields;
-    state.receiptKey = entry?.receipt_key || "";
+    state.receiptKey = copy ? "" : entry?.receipt_key || "";
     receiptStatus();
     splitFields();
     $("#ledgerFormStatus").textContent =
@@ -222,6 +229,8 @@ export function ledgerEditor(app, state, data, receipts, reload, label) {
         subcategory_id: $("#ledgerSubcategory").value || null,
         occurred_on: $("#ledgerDate").value,
         description: $("#ledgerDescription").value.trim(),
+        trip:$("#entryTrip").value||null,
+        recurring:$("#entryRepeat").value==="month",
         notes: $("#ledgerNotes").value.trim(),
         payment_method: $("#ledgerPayment").value,
         receipt_key: state.receiptKey || null,

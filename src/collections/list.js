@@ -1,3 +1,4 @@
+import { unlockDiary, setPin } from '../shell/diary.js';
 import { homeBanner, bindScene } from '../shell/home.js';
 // 首页和收藏列表渲染，协调分类展示。
 import { esc, $ } from "../core/dom.js";
@@ -21,8 +22,12 @@ export function createCollectionsList(app) {
   }
   function render() {
     if (!store.cloudUser) return;
+    const special=!!window.location.hash;
+    $(".search").hidden=special;
+    if(special){app.timers.clearTimeout(store.searchDebounce);store.query=$("#search").value=""}
     if (!app.actions.milestoneMemoryRoute())
       app.actions.stopMilestoneMemories();
+    if (special && !app.actions.detailId())store.diaryOpen=false;
     if (app.actions.isLedgerPage()) {
       if (store.map) {
         store.map.remove();
@@ -49,6 +54,15 @@ export function createCollectionsList(app) {
     app.actions.disposeStarBottles();
     $("#moodBottles").classList.remove("active");
     $("#add").textContent = "＋ 新增回忆";
+    const current=app.actions.detailId();
+    const diary=current?store.records.some(r=>r.id===current&&r.cat==="intimacy"):store.page==="intimacy";
+    if(!diary)store.diaryOpen=false;
+    if(diary && !store.diaryOpen){
+      $("#content").innerHTML='<div class="empty"><p>亲密日记已遮挡</p><button class="btn" id="revealDiary">查看日记</button> <button class="btn secondary" id="pinDiary">本机 PIN</button></div>';
+      $("#pinDiary").onclick=()=>setPin(app);
+      $("#revealDiary").onclick=async()=>{if(await unlockDiary(app)){store.diaryOpen=true;render()}};
+      return;
+    }
     if (app.actions.detailId()) {
       app.actions.renderDetail(app.actions.detailId());
       return;
@@ -73,6 +87,7 @@ export function createCollectionsList(app) {
     );
     const order = store.order || "recent";
     arr.reverse();
+    if(order==="modified")arr.sort((a,b)=>(store.rawRows.get(b.id)?.updated_at||store.rawRows.get(b.id)?.created_at||"").localeCompare(store.rawRows.get(a.id)?.updated_at||store.rawRows.get(a.id)?.created_at||""));
     if(order==="rating") arr.sort((a,b)=>b.score-a.score);
     if(order==="date" || (store.page==="travel" && !store.order)) arr.sort((a,b)=>b.date.localeCompare(a.date));
     const home=store.page==="home" && !store.stateFilter && !store.query && !store.genreFilter;
@@ -120,12 +135,12 @@ export function createCollectionsList(app) {
     ].sort((a, b) => a.localeCompare(b, "zh"));
     if (availableGenres.length)
       html += `<div class="genre-filter"><label>类型 <select id="genreFilter" aria-label="按类型筛选"><option value="">全部类型</option>${availableGenres.map((t) => `<option value="${esc(t)}" ${store.genreFilter === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label><span>${home?arr.filter(r=>r.state==="wish").length:arr.length} 项记录</span></div>`;
-    if(!home) html+='<label class="sorter">排序 <select id="order"><option value="recent">最近添加</option><option value="date">日期优先</option><option value="rating">评分优先</option></select></label>';
+    if(!home) html+='<label class="sorter">排序 <select id="order"><option value="recent">最近添加</option><option value="modified">最近修改</option><option value="date">日期优先</option><option value="rating">评分优先</option></select></label>';
     if (store.page === "travel") {
       html +=
         '<div class="map" id="map"></div><p class="subtitle map-guide">先点击地图选择地点，再点「新增回忆」；也可在表单手动填写经纬度。保存后显示旅行标点。</p><div class="heading"><h2>旅途时间线</h2><small>从最近的一次出发说起</small></div><div class="timeline">' +
         arr
-          
+
           .map(
             (r) =>
               `<article class="trip" data-id="${r.id}" tabindex="0" role="button"><img loading="lazy" src="${esc(r.thumb||r.image)}" alt="${esc(r.title)}"><div class="trip-content"><span class="eyebrow">${esc(travelDates(r))} · ${status[r.state]}${app.actions.itemUnreadBadge(r.id)}</span><h3>${esc(r.title)} <small style="color:#efb994;font-size:13px">★ ${r.score || "待评分"}</small></h3>${genreBadges(r)}<p>游玩 · ${esc(r.desc)}<br>入住 · ${esc(r.hotel)}<br>${esc(r.note)}</p></div></article>`,
@@ -183,6 +198,14 @@ export function createCollectionsList(app) {
           },
         ),
       );
+    if(store.page==="film" || home){
+      const wishes=arr.filter(x=>x.cat==="film" && x.sub==="电影" && x.state==="wish");
+      if(wishes.length){
+        const pick=document.createElement("button");pick.className="chip";pick.textContent="随机选一部心愿电影";
+        pick.onclick=()=>app.actions.openDetails(wishes[Math.floor(Math.random()*wishes.length)].id);
+        $("#content .grid")?.before(pick);
+      }
+    }
     bindScene(app,arr);
     if($("#order")){
       $("#order").value=store.order || (store.page==="travel"?"date":"recent");

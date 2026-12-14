@@ -27,6 +27,7 @@ export function createInteractionsRuntime(app) {
       const dialog = $("#" + id);
       if (dialog?.open) dialog.close();
     }
+    if($("#journal")?.open)$("#journal").close();
     updateTogetherBadges();
     if (app.actions.isMoodPage() || app.actions.isMilestonePage()) {
       $("#content").innerHTML = '<p class="empty">请先登录并加入共享空间。</p>';
@@ -150,6 +151,7 @@ export function createInteractionsRuntime(app) {
       store.together.reads = new Set((reads.data || []).map((r) => r.mood_id));
       if (milestones) store.together.milestones = milestones.data || [];
       store.together.ready = true;
+      if(store.cloud.auth)void app.actions.checkMail();
       store.together.error = "";
       updateTogetherBadges();
       app.actions.refreshMilestoneHome();
