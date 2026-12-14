@@ -11,6 +11,7 @@ export function createAuthController(app) {
       $("#cloudMessage"),
     );
     if (!user) {
+      app.actions.clearCenter();
       app.actions.resetLedger();
       app.actions.cancelImageUploads();
       app.actions.resetTogether();
@@ -58,6 +59,7 @@ export function createAuthController(app) {
     setSignedIn(user);
     if (!user) {
       $("#syncState").textContent = "未登录";
+      cloudMessage("请使用邮箱和密码登录。");
       return;
     }
     cloudMessage("正在加载共享列表…");
@@ -112,7 +114,7 @@ export function createAuthController(app) {
         }
         if (["CHANNEL_ERROR", "TIMED_OUT", "CLOSED"].includes(status)) {
           cloudMessage(
-            "实时连接暂时中断，重连后会重新加载。请检查网络和 Realtime 配置。",
+            "连接暂时中断，正在重连…",
           );
         }
       });
@@ -123,6 +125,32 @@ export function createAuthController(app) {
     void app.actions.activateLedger();
   }
   async function initSharedCloud() {
+    $("#retryLogin").onclick = () => window.location.reload();
+    $("#forgot").onclick = async () => {
+      const email = $("#authEmail");
+      if (!email.reportValidity() || !store.cloud) return;
+      $("#forgot").disabled = true;
+      try {
+        const {error} = await store.cloud.auth.resetPasswordForEmail(email.value.trim(), {
+          redirectTo: window.location.origin + window.location.pathname,
+        });
+        if (error) throw error;
+        cloudMessage("请查看邮箱里的重置链接，包括垃圾邮件箱。");
+      } catch(e) { cloudMessage(friendlyError(e)); }
+      finally { $("#forgot").disabled = false; }
+    };
+    $("#resetForm").onsubmit = async e => {
+      e.preventDefault();
+      const epoch = store.cloudEpoch;
+      try {
+        const {error} = await store.cloud.auth.updateUser({password: $("#newPassword").value});
+        if (error) throw error;
+        if (epoch !== store.cloudEpoch) return;
+        $("#resetDialog").close();
+        cloudMessage("密码已更新");
+      } catch(e) { $("#resetMsg").textContent = friendlyError(e); }
+    };
+    $("#resetDialog").onclose = () => $("#resetForm").reset();
     app.actions.initLedgerUI();
     app.actions.initPeopleUI();
     app.actions.initTogetherUI();
@@ -177,7 +205,7 @@ export function createAuthController(app) {
       return;
     }
     if (!window.supabase?.createClient) {
-      cloudMessage("Supabase SDK 加载失败，请检查网络或 CDN。");
+      cloudMessage("登录组件加载失败，请检查网络后重新连接。");
       return;
     }
     try {
@@ -189,7 +217,10 @@ export function createAuthController(app) {
       const authListener = store.cloud.auth.onAuthStateChange(
         (_event, session) => {
           app.timers.setTimeout(() => {
-            void activateSession(session).catch((error) =>
+            void activateSession(session).then(() => {
+              if (_event === "PASSWORD_RECOVERY" && session?.user.id === store.cloudUser?.id)
+                $("#resetDialog").showModal();
+            }).catch((error) =>
               cloudMessage(friendlyError(error)),
             );
           }, 0);

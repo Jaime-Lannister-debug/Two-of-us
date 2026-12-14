@@ -55,7 +55,7 @@
     <section id="authPanel">
       <div class="logo">two of us</div>
       <h1>登录我们的共享空间</h1>
-      <p class="subtitle">各自登录同一个 Supabase 项目，共享同一份条目。</p>
+      <p class="subtitle">欢迎回来，登录后继续记录我们的日常。</p>
       <form id="authForm">
         <label class="field"
           >邮箱<input
@@ -78,6 +78,8 @@
           </button>
         </div>
       </form>
+      <div class="social-actions"><button type="button" class="btn secondary" id="forgot">忘记密码</button>
+      <button type="button" class="btn secondary" id="retryLogin">重新连接</button></div>
     </section>
     <div id="cloudNotice" role="status" aria-live="polite">
       <span id="cloudMessage">正在初始化…</span>
@@ -112,7 +114,7 @@
           <button id="editProfile" role="menuitem" type="button">
             设置我的头像和昵称</button
           ><button id="exportBackup" role="menuitem" type="button">
-            导出 JSON 备份</button
+            数据管理与回收站</button
           ><button id="inviteSpace" role="menuitem" type="button">
             生成邀请码</button
           ><button id="joinSpace" role="menuitem" type="button">
@@ -159,7 +161,7 @@
         <label class="search"
           >⌕
           <input
-            id="search"
+            id="search" type="search"
             placeholder="搜索我们的电影、音乐、目的地…"
             aria-label="搜索记录"
         /></label>
@@ -186,6 +188,19 @@
       </div>
     </main>
 
+    <dialog class="social-dialog" id="center" aria-labelledby="centerTitle">
+      <form method="dialog" class="social-dialog-head"><h2 id="centerTitle">数据管理</h2><button class="btn secondary">关闭</button></form>
+      <p>备份含个人记录与账目，请妥善保管。JSON 保存数据及图片引用，照片需另存。</p>
+      <div class="social-actions"><button class="btn" data-center="backup">导出完整 JSON</button>
+      <button class="btn secondary" data-center="csv">账本 CSV · Excel</button>
+      <button class="btn secondary" id="photosExport" data-center="photos">另存照片与凭证</button></div>
+      <p class="subtitle">照片另存需桌面 Chrome 或 Edge，限本站上传文件。外部链接仅保存在 JSON。</p>
+      <label class="field">导入本账号 V2 备份 · 仅补缺<input id="backupFile" type="file" accept=".json"></label>
+      <button class="btn secondary" data-center="bin">回收站 · 收藏与纪念日</button>
+      <p role="status" id="centerStatus"></p><div id="binRows"></div></dialog>
+    <dialog class="social-dialog" id="resetDialog" aria-labelledby="resetTitle"><form id="resetForm">
+      <h2 id="resetTitle">设置新密码</h2><label class="field">新密码<input id="newPassword" type="password" autocomplete="new-password" minlength="8" required></label>
+      <button class="btn">保存新密码</button><p id="resetMsg" role="status"></p></form></dialog>
     <div id="featureDialogs"></div>
     <script src="./supabase-config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

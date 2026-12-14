@@ -114,6 +114,7 @@ export function createInteractionsRuntime(app) {
         return;
       }
       store.together.member = true;
+      app.actions.remindBackup();
       updateTogetherBadges();
       const [moods, notifications, milestones] = await Promise.all([
         store.cloud

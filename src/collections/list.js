@@ -145,7 +145,7 @@ export function createCollectionsList(app) {
         !store.genreFilter
           ? arr.filter((r) => r.cat !== "intimacy" && r.state === "wish")
           : arr.filter((r) => r.cat !== "intimacy");
-      html += `<div class="grid">${display.length ? display.map(card).join("") : '<div class="empty">还没有条目。点击右上角「新增回忆」，记录第一份共同收藏。</div>'}</div>`;
+      html += `<div class="grid">${display.length ? display.map(card).join("") : store.query || store.genreFilter || store.stateFilter || store.filter !== "全部" ? '<div class="empty">未找到匹配记录，请清除搜索或筛选条件。</div>' : '<div class="empty">还没有条目。点击右上角「新增回忆」，记录第一份共同收藏。</div>'}</div>`;
     }
     if (
       store.page === "home" &&
@@ -233,6 +233,8 @@ export function createCollectionsList(app) {
           render();
         }),
     );
+    if (!arr.length && $("#content .timeline"))
+      $("#content .timeline").textContent = store.query || store.genreFilter || store.stateFilter || store.filter !== "全部" ? "未找到匹配记录，请清除搜索或筛选条件。" : "还没有记录，点击新增回忆开始吧。";
     if (store.page === "travel") app.actions.initMap(arr);
     const manage = $("#manageMilestones");
     if (manage) manage.onclick = () => app.actions.openMilestonePage();

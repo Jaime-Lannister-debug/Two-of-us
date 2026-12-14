@@ -9,6 +9,8 @@ export function createShellNavigation(app) {
       "",
       window.location.pathname + window.location.search,
     );
+    app.timers.clearTimeout(store.searchDebounce);
+    store.query = $("#search").value = "";
     store.page = p;
     store.filter = "全部";
     store.genreFilter = "";
