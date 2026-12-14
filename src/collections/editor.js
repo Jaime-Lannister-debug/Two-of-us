@@ -270,6 +270,9 @@ export function createCollectionsEditor(app) {
       const epoch = store.cloudEpoch,
         id = store.editing,
         expected = store.editingExpectedContent;
+      const imageField=$('[name=image]'), previous=store.records.find(x=>x.id===id);
+      if(imageField && data.image===imageField.dataset.original)data.thumb=imageField.dataset.thumb;
+      else if(previous?.image===data.image)data.thumb=previous.thumb;
       delete data.id;
       store.writeBusy = true;
       const save = $('#form button[type=submit]');

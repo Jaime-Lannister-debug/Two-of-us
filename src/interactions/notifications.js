@@ -25,6 +25,7 @@ export function createInteractionsNotifications(app) {
         )
         .eq("shared_id", app.config.SHARED_ID)
         .eq("recipient_id", store.cloudUser.id)
+        .is("read_at",null)
         .order("created_at", {
           ascending: false,
         })
@@ -86,7 +87,7 @@ export function createInteractionsNotifications(app) {
                 UPDATE: "修改了",
                 DELETE: "删除了",
               }[n.action] || "更新了"
-            }${n.item_cat === "milestone" ? "纪念日" : ""}「${esc(n.item_title)}」</span><time>${esc(socialTime(n.created_at))}</time></button><button type="button" class="btn secondary" data-read-notification="${esc(n.id)}">看过这条</button></article>`,
+            }${n.item_cat === "milestone" ? "纪念日" : ""}「${esc(n.item_cat==="intimacy"?"亲密日记":n.item_title)}」</span><time>${esc(socialTime(n.created_at))}</time></button><button type="button" class="btn secondary" data-read-notification="${esc(n.id)}">看过这条</button></article>`,
         )
         .join("") || '<p class="empty">没有未读消息了。</p>';
     $("#notificationStatus").textContent =

@@ -81,7 +81,7 @@ export function createAuthController(app) {
           table: "shared_items",
           filter: `shared_id=eq.${app.config.SHARED_ID}`,
         },
-        reload,
+        event=>{if(epoch===store.cloudEpoch)void app.actions.syncItem(event)},
       )
       .on(
         "postgres_changes",
@@ -91,7 +91,7 @@ export function createAuthController(app) {
           table: "shared_items",
           filter: `shared_id=eq.${app.config.SHARED_ID}`,
         },
-        reload,
+        event=>{if(epoch===store.cloudEpoch)void app.actions.syncItem(event)},
       )
       // DELETE 不支持列过滤；这里只将其作为重新查询信号，不展示事件数据。
       // 重新 SELECT 时仍按 shared_id 过滤，并由数据库 RLS 强制鉴权。

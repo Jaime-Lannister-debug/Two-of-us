@@ -6,10 +6,10 @@
     "list-film": "b66b001376b7978b460071e1c89853d228be3351341f636524eefe67553bc526",
     "list-game": "07d41038c58e60ee995e0bc3d2a61cb860508600c85ade01e86501db1f6032d1",
     "list-music": "9f1279a4339bb021ab8bff22a5364f2b966d2270fd3581f61253b087fe40f201",
-    "list-travel": "c4e2c8f5a37f1e6d7c125148776c0c1d08df501e54ab1231ced6a45bf868937e",
+    "list-travel": "647e8112e525bcf61296dd40a8022f445da0e9ab4da21596739d3ed783275244",
     "list-intimacy": "f622d3f0ffd24e2da5dbb4e23e5326e4c92fcea894a7530fbc7d681e40080e66",
-    "details-game": "6e2680c72b6aaa7d12892074dfda01922d342204ba3ba0a6a57a29bc16c53adc",
-    "details-tv": "557c9ed3c6ddb79376dd4a4f3ba4ba8f5dc2b8ad1270b8079a8f5a992d57123a",
+    "details-game": "02b9fc5e0c45bc45f497a9e8e0f1d67fb6ae391d4c8c3e72d61f9bb0ad2cf89a",
+    "details-tv": "494092503efd81594d4e3cd4f877b348d85808598c133c540783e9ccef379b7d",
     "details-music": "f1ab6bffe7b91773e7a3c48671c3158fc5825ae0ede4d33ac104c074bb552a35",
     "details-trip": "67d3c93a9c1dcc9561e25833f53572f48c358b167aa3a8bcfc8112855f2d4867",
     "details-intimacy": "e755a519d6bd70ab0202266798fc85963893ca2aee05d8da967fc04279a4c5e2",
@@ -23,7 +23,7 @@
     "messages": "ce6700561ef27ac522a81be26c3d81b0140658537c7f8ff4d13129c77614786b",
     "milestone-manager": "d98560af5d529224cb24a98d3e598d10c9d46fbb5c6beef66b9baa9d49b51a53"
   },
-  "cssHash": "74cbd9ed5a602093dda151e273ce0d8aec57a7787174678369d7ca94f97f569a",
+  "cssHash": "8c9743de8e1e5e61da1a15ea729ff6e54c1ae6eb81660c001cc6bc75bf915ee5",
   "intentionalUpdates": [
     {
       "date": "2026-10-20",

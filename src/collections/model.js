@@ -161,6 +161,7 @@ function decodeRow(row) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(item.date)) item.date = '';
   for (const key of ['endDate', 'hotels', 'photos', 'musicUrl'])
     item[key] = value[key];
+  item.thumb=imageAddress(value.thumb);
   item.coverWrap = value.coverWrap === true;
   item.genres = parseGenres(value.genres);
   for (const key of [

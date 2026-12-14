@@ -47,6 +47,11 @@ export function createCollectionsTravelMap(app) {
         coordinate(r.lat, 90) !== undefined &&
         coordinate(r.lng, 180) !== undefined,
     );
+    const places=new Set(points.map(r=>r.place||r.title));
+    const info=document.createElement('div');
+    info.className='map-info';
+    info.textContent=points.length+' 个标记 · '+places.size+' 个地点';
+    container.append(info);
     points.forEach((r) =>
       window.L.circleMarker([Number(r.lat), Number(r.lng)], {
         className: 'trip-stop',
@@ -60,7 +65,7 @@ export function createCollectionsTravelMap(app) {
       })
         .addTo(store.map)
         .bindPopup(
-          `<strong>${esc(r.title)}</strong><span>${esc(travelDates(r))}</span>`,
+          `${r.image?`<img loading="lazy" alt="" width="100" src="${esc(r.thumb||r.image)}"><br>`:""}<strong>${esc(r.title)}</strong><span>${esc(travelDates(r))}</span>`,
           { maxWidth: 220, offset: [0, -7] },
         ),
     );

@@ -101,6 +101,7 @@ export function createCollectionsTravelGallery(app) {
       const data = {
         ...item,
         image: pics[0] || "",
+        thumb:index===0?"":item.thumb,
         photos: pics.slice(1),
       };
       delete data.id;

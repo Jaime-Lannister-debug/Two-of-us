@@ -56,6 +56,7 @@ export function createStarBottles(app) {
       const ids = app.state.together.moods
         .filter((m) => m.kind === kind)
         .map((m) => m.id);
+      if(ids.length)ids.length=(ids.length-1)%100+1;
       // 新心情加入时重新排层，避免新星与原来的底部星星重叠。
       const same =
         ids.length === b.stars.length &&

@@ -87,7 +87,18 @@ export function createDataItems(app) {
     if (error) throw error;
     if (!data.length) throw new Error('这条记录已删除，或你没有删除权限。');
   }
+  function syncItem(event) {
+    if(!store.cloudUser)return;
+    const row=event?.new;
+    if(store.listLoading || !row?.id || typeof row.content!=='string' || row.shared_id!==app.config.SHARED_ID)
+      return loadSharedItems();
+    if(store.rawRows.get(row.id)?.content===row.content)return;
+    store.rawRows.set(row.id,row);
+    store.records=[...store.rawRows.values()].sort((a,b)=>a.created_at.localeCompare(b.created_at)||a.id.localeCompare(b.id)).map(decodeRow);
+    if(!window.location.hash || app.actions.detailId()===row.id)app.actions.render();
+  }
   return {
+    syncItem,
     loadSharedItems,
     saveSharedItem,
     deleteSharedItem,

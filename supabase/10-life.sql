@@ -89,4 +89,20 @@ begin
 end$$;
 revoke all on function public.life_bin(text,uuid),public.life_backup(text,jsonb) from public,anon;
 grant execute on function public.life_bin(text,uuid),public.life_backup(text,jsonb) to authenticated;
+-- 满瓶后继续写入，按时间和 UUID 分组，保留原 id 和已读状态。
+create or replace function public.add_mood(p_shared_id text,p_kind text,p_content text)
+returns uuid language plpgsql security definer set search_path='' as $$
+declare new_id uuid;
+begin
+ if auth.uid() is null or not private.can_access_space(p_shared_id) then raise exception '请先登录并加入共享空间' using errcode='42501'; end if;
+ if p_kind is null or p_kind not in ('happy','sad') then raise exception '心情瓶子类型无效'; end if;
+ if p_content is null or char_length(btrim(p_content)) not between 1 and 1000 then raise exception '请填写 1–1000 字的心情'; end if;
+ perform pg_advisory_xact_lock(hashtextextended('mood:'||p_shared_id||':'||p_kind,0));
+ insert into public.mood_entries(shared_id,kind,content,created_by) values(p_shared_id,p_kind,btrim(p_content),auth.uid()) returning id into new_id;
+ return new_id;
+end;$$;
+
+
+revoke all on function public.add_mood(text,text,text) from public,anon;
+grant execute on function public.add_mood(text,text,text) to authenticated;
 commit;

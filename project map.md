@@ -35,6 +35,9 @@
 | V2.1 重设密码与搜索 | `src/auth/controller.js`、`src/shell/navigation.js` | PASSWORD_RECOVERY、切换清词 | 登录与筛选 |
 | V2.2 动态首页 | `src/shell/home.js` | 当日纪念日、旅行背景、那年今日 | 首页 |
 | V2.2 底栏及排序 | `styles/life.css`、src/shell/navigation.js | 移动菜单、按评分日期排序、统一封面 | 390px |
+| V2.3 缩略图与同步 | src/media/covers.js、src/data/items.js | 新封面双图、实时增改、删除重查 | cover-upload |
+| V2.3 满瓶归档 | src/interactions/moods-page.js、supabase/10-life.sql | 每百颗封存，随机展开 | together-ui |
+| V2.3 进度和地图 | src/collections/details.js、src/collections/travel/map.js | 详情快捷推进、地点数与图卡 | details-and-music |
 | 旅行地图 | `src/collections/travel/map.js` | `initMap()`；OSM 瓦片、有效零坐标、选点草稿 | `styles/travel-map.css`、`tests/travel-map.mjs` |
 | 旅行日期区间 / 多酒店 | `src/collections/travel/editor.js` | `setupTravelEditor()`；表单提交仍在收藏编辑器统一校验 | `tests/details-and-music.mjs`、`tests/ui-parity.mjs` |
 | 旅行相册 | `src/collections/travel/gallery.js` | `uploadTravelPhotos()`、`removeTravelPhoto()`；含封面最多十张；通过原编辑 RPC 保存 URL | `tests/details-and-music.mjs` |
