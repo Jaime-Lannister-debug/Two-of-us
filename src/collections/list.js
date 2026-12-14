@@ -1,3 +1,4 @@
+import { homeBanner, bindScene } from '../shell/home.js';
 // 首页和收藏列表渲染，协调分类展示。
 import { esc, $ } from "../core/dom.js";
 import {
@@ -11,7 +12,7 @@ import {
 export function createCollectionsList(app) {
   const store = app.state;
   function card(r) {
-    return `<article class="card ${r.cat === "music" ? "music" : ""} ${r.cat === "game" ? "game-card" : ""}" data-id="${r.id}" tabindex="0" role="button" aria-label="查看${esc(r.title)}详情"><div class="poster ${!r.image && r.coverImage && r.coverWrap ? "wrap-cover" : ""}">${r.image || r.coverImage ? `<img src="${esc(r.image || r.coverImage)}" alt="${esc(r.title)}${r.coverImage && !r.image ? "游戏封面" : "海报"}" loading="lazy">` : ""}${r.cat === "game" && !r.image && !r.coverImage ? `<span class="cover-pending">${esc(r.coverStatus || "封面待补充")}</span>` : ""}<span class="tag">${esc(r.cat === "game" ? r.platform || r.sub : status[r.state])}</span><div class="poster-title">${esc(r.title)}</div><span class="score">★ ${r.score ? Number(r.score).toFixed(1) : "待评分"}</span></div><h3>${esc(r.title)}</h3><div class="meta"><span>${esc(r.desc)}</span></div>${genreBadges(r)}${r.cat === "game" ? `<p class="game-meta">${esc(r.platform || r.sub)} · ${esc(status[r.state])} · ★ ${r.score ? Number(r.score).toFixed(1) : "待评分"}</p>` : ""}${r.cat === "film" && r.sub === "电视剧" && Number(r.currentEpisode) > 0 ? `<div class="progress-caption">正在看第 ${Number(r.currentEpisode)} 集</div>` : ""}${app.actions.progressCard(r)}${app.actions.itemUnreadBadge(r.id)}</article>`;
+    return `<article class="card ${r.cat === "music" ? "music" : ""} ${r.cat === "game" ? "game-card" : ""}" data-id="${r.id}" tabindex="0" role="button" aria-label="查看${esc(r.title)}详情"><div class="poster ${!r.image && r.coverImage && r.coverWrap ? "wrap-cover" : ""}">${r.image || r.coverImage ? `<img src="${esc(r.image || r.coverImage)}" alt="${esc(r.title)}${r.coverImage && !r.image ? "游戏封面" : "海报"}" loading="lazy">` : ""}${r.cat === "game" && !r.image && !r.coverImage ? `<span class="cover-pending">${esc(r.coverStatus || "封面待补充")}</span>` : ""}</div><h3>${esc(r.title)}</h3>${r.cat==="game"?"":`<p class="game-meta">${esc(stateLabels(r.cat,r.sub)[r.state])} · ★ ${r.score||"待评分"}</p>`}<div class="meta"><span>${esc(r.desc)}</span></div>${genreBadges(r)}${r.cat === "game" ? `<p class="game-meta">${esc(r.platform || r.sub)} · ${esc(status[r.state])} · ★ ${r.score ? Number(r.score).toFixed(1) : "待评分"}</p>` : ""}${r.cat === "film" && r.sub === "电视剧" && Number(r.currentEpisode) > 0 ? `<div class="progress-caption">正在看第 ${Number(r.currentEpisode)} 集</div>` : ""}${app.actions.progressCard(r)}${app.actions.itemUnreadBadge(r.id)}</article>`;
   }
   function genreBadges(r) {
     return `<div class="genre-badges">${parseGenres(r.genres)
@@ -59,6 +60,7 @@ export function createCollectionsList(app) {
       );
     let arr = store.records.filter(
       (r) =>
+        (store.page==="intimacy" || r.cat!=="intimacy") &&
         (store.page === "home" || r.cat === store.page) &&
         (store.filter === "全部" || r.sub === store.filter) &&
         (!store.stateFilter || r.state === store.stateFilter) &&
@@ -69,6 +71,11 @@ export function createCollectionsList(app) {
             .toLowerCase()
             .includes(store.query.toLowerCase())),
     );
+    const order = store.order || "recent";
+    arr.reverse();
+    if(order==="rating") arr.sort((a,b)=>b.score-a.score);
+    if(order==="date" || (store.page==="travel" && !store.order)) arr.sort((a,b)=>b.date.localeCompare(a.date));
+    const home=store.page==="home" && !store.stateFilter && !store.query && !store.genreFilter;
     let html = "";
     if (
       store.page === "home" &&
@@ -76,7 +83,7 @@ export function createCollectionsList(app) {
       !store.query &&
       !store.genreFilter
     ) {
-      html = `<section class="hero"><div><span class="eyebrow">A LITTLE WORLD, JUST FOR TWO</span><h1>把喜欢的事，<br>都和你一起。</h1><p>一部电影，一首歌，一场说走就走的旅行。<br>这里收藏我们的共同喜好，也记录每一次心动。</p><div class="small">✧ &nbsp; 下一次约会，从一个小小的心愿开始</div></div><div class="hero-count"><div><strong>${store.records.filter((r) => r.state === "done").length}</strong><small>共同回忆</small></div><div><strong>${store.records.filter((r) => r.state === "wish").length}</strong><small>未来可期</small></div></div></section><div id="milestoneHome">${app.actions.milestoneHome()}</div><div class="heading"><h2>◷ &nbsp;我们的进行时</h2><small>有你在，每件事都变得有趣</small><a data-more="doing">查看全部 →</a></div><div class="grid">${store.records
+      html = `${homeBanner(app,arr)}<div id="milestoneHome">${app.actions.milestoneHome()}</div><div class="heading"><h2>◷ &nbsp;我们的进行时</h2><small>有你在，每件事都变得有趣</small><a data-more="doing">查看全部 →</a></div><div class="grid">${arr
         .filter((r) => r.state === "doing" && r.cat !== "intimacy")
         .map(card)
         .join(
@@ -107,17 +114,18 @@ export function createCollectionsList(app) {
     const availableGenres = [
       ...new Set(
         store.records
-          .filter((r) => store.page === "home" || r.cat === store.page)
+          .filter((r) => store.page === "home" ? r.cat!=="intimacy" : r.cat === store.page)
           .flatMap((r) => parseGenres(r.genres)),
       ),
     ].sort((a, b) => a.localeCompare(b, "zh"));
     if (availableGenres.length)
-      html += `<div class="genre-filter"><label>类型 <select id="genreFilter" aria-label="按类型筛选"><option value="">全部类型</option>${availableGenres.map((t) => `<option value="${esc(t)}" ${store.genreFilter === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label><span>${arr.length} 项记录</span></div>`;
+      html += `<div class="genre-filter"><label>类型 <select id="genreFilter" aria-label="按类型筛选"><option value="">全部类型</option>${availableGenres.map((t) => `<option value="${esc(t)}" ${store.genreFilter === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label><span>${home?arr.filter(r=>r.state==="wish").length:arr.length} 项记录</span></div>`;
+    if(!home) html+='<label class="sorter">排序 <select id="order"><option value="recent">最近添加</option><option value="date">日期优先</option><option value="rating">评分优先</option></select></label>';
     if (store.page === "travel") {
       html +=
         '<div class="map" id="map"></div><p class="subtitle map-guide">先点击地图选择地点，再点「新增回忆」；也可在表单手动填写经纬度。保存后显示旅行标点。</p><div class="heading"><h2>旅途时间线</h2><small>从最近的一次出发说起</small></div><div class="timeline">' +
         arr
-          .sort((a, b) => b.date.localeCompare(a.date))
+          
           .map(
             (r) =>
               `<article class="trip" data-id="${r.id}" tabindex="0" role="button"><img src="${esc(r.image)}" alt="${esc(r.title)}"><div class="trip-content"><span class="eyebrow">${esc(travelDates(r))} · ${status[r.state]}${app.actions.itemUnreadBadge(r.id)}</span><h3>${esc(r.title)} <small style="color:#efb994;font-size:13px">★ ${r.score || "待评分"}</small></h3>${genreBadges(r)}<p>游玩 · ${esc(r.desc)}<br>入住 · ${esc(r.hotel)}<br>${esc(r.note)}</p></div></article>`,
@@ -175,6 +183,11 @@ export function createCollectionsList(app) {
           },
         ),
       );
+    bindScene(app,arr);
+    if($("#order")){
+      $("#order").value=store.order || (store.page==="travel"?"date":"recent");
+      $("#order").onchange=e=>{store.order=e.target.value;render()};
+    }
     const gf = $("#genreFilter");
     if (gf)
       gf.onchange = () => {

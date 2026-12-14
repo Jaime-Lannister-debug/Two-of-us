@@ -1,0 +1,22 @@
+#dock { display:none }
+.scene-img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.42)}
+.scene {margin-top:18px;background:#14131985;border:1px solid #fff4;border-radius:20px;font-size:12px;padding:7px 13px}
+.sorter {display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:12px 0;color:#bdbbc5}
+.sorter select {width:auto;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.card .poster:after {display:none}
+.hero h1 {overflow-wrap:anywhere}
+@media(max-width:750px){
+ body.signed-in #dock {display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;inset-inline:0;z-index:40;background:#1b1c22f7;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-top:1px solid #ffffff18}
+ #dock button {background:none;border:none;min-height:44px;font-size:14px}
+ #dock button[data-target="add"] {color:var(--accent);font-size:26px}
+ body.signed-in aside> :is(#nav,.logo,#togetherNav,.listnav,.aside-bottom,.aside-label){display:none}
+ body.signed-in aside {padding:8px 14px}
+ #peopleArea {margin:0}
+ body.signed-in main {padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+ header #add {display:none}
+ body.signed-in header .search {flex:1 1 90px;min-width:0}
+ header .search input {min-width:0}
+ body.signed-in header{min-height:60px;padding:8px 0}
+ .hero {margin:14px 0;padding:24px;min-height:220px}
+ #dock button:has(.unread-badge:not([hidden])) {color:var(--accent)}
+}

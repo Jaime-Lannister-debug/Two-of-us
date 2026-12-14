@@ -2,12 +2,12 @@
   "sourceCommit": "a7beb9f82c546b30bd3a8c2caee755e7b9dfdda0",
   "day": "2026-10-20",
   "hashes": {
-    "list-home": "6410335f0bf574405be131037b1420224f4017060049acccb2b75d114b12fe10",
-    "list-film": "de21f77b156880ff0c014855a87c4452598776335f8e392e8d29474e319bec23",
-    "list-game": "04eb5ccd415904338b0bec83d9c429b844e1530b0d6386bd79f5a0ccafb6afd6",
-    "list-music": "b3776aacdd07dfe15c5c983cb4ab7dd6ebd8a19743923f66e5d75d2f2351b33f",
-    "list-travel": "b885171fe2098f88cbd71cbb7188dd5631cd17f3ecd8f00d0e146f7dced5b8e1",
-    "list-intimacy": "a51f836323cf0cdfcc18dd6d89cc776920a03d2fac3f97395aa8bf7b1700a0fa",
+    "list-home": "e027d231d709127d584815f3582beddfe90c28ac3ded6df10ef185967912df17",
+    "list-film": "b66b001376b7978b460071e1c89853d228be3351341f636524eefe67553bc526",
+    "list-game": "07d41038c58e60ee995e0bc3d2a61cb860508600c85ade01e86501db1f6032d1",
+    "list-music": "9f1279a4339bb021ab8bff22a5364f2b966d2270fd3581f61253b087fe40f201",
+    "list-travel": "c4e2c8f5a37f1e6d7c125148776c0c1d08df501e54ab1231ced6a45bf868937e",
+    "list-intimacy": "f622d3f0ffd24e2da5dbb4e23e5326e4c92fcea894a7530fbc7d681e40080e66",
     "details-game": "6e2680c72b6aaa7d12892074dfda01922d342204ba3ba0a6a57a29bc16c53adc",
     "details-tv": "557c9ed3c6ddb79376dd4a4f3ba4ba8f5dc2b8ad1270b8079a8f5a992d57123a",
     "details-music": "f1ab6bffe7b91773e7a3c48671c3158fc5825ae0ede4d33ac104c074bb552a35",
@@ -23,7 +23,7 @@
     "messages": "ce6700561ef27ac522a81be26c3d81b0140658537c7f8ff4d13129c77614786b",
     "milestone-manager": "d98560af5d529224cb24a98d3e598d10c9d46fbb5c6beef66b9baa9d49b51a53"
   },
-  "cssHash": "d866e1cbf9a020261c6752aae2c7be82001281a66e2ec4a4775dd0cb14dfb550",
+  "cssHash": "74cbd9ed5a602093dda151e273ce0d8aec57a7787174678369d7ca94f97f569a",
   "intentionalUpdates": [
     {
       "date": "2026-10-20",

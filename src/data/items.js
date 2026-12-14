@@ -45,7 +45,7 @@ export function createDataItems(app) {
       store.records = rows.map(decodeRow);
       store.listLoading = false;
       app.actions.render();
-      cloudMessage('共享列表已更新');
+      cloudMessage('已同步 · '+new Date().toTimeString().slice(0,5));
     } catch (error) {
       if (epoch === store.cloudEpoch && version === store.loadVersion) {
         store.listLoading = false;

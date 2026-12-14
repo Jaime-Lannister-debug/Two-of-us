@@ -107,7 +107,7 @@ export function createAuthController(app) {
       .subscribe((status) => {
         if (epoch !== store.cloudEpoch) return;
         $("#syncState").textContent =
-          status === "SUBSCRIBED" ? "实时同步已连接" : "实时连接：" + status;
+          status === "SUBSCRIBED" ? "● 已连接" : "○ 重连中";
         if (status === "SUBSCRIBED") {
           reload();
           reloadPeople();

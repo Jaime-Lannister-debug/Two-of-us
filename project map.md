@@ -33,6 +33,8 @@
 | 条目详情 / 查看大图 | `src/collections/details.js`、`src/collections/details-template.js` | `renderDetail()`、`bindDetailImages()`；hash 由导航模块管理 | `tests/details-and-music.mjs`、`tests/ui-parity.mjs` |
 | V2.1 备份与回收站 | `src/data/center.js`、`supabase/10-life.sql` | initCenter，成员快照、Excel CSV、照片另存、补缺与恢复 | tests/life-db.mjs |
 | V2.1 重设密码与搜索 | `src/auth/controller.js`、`src/shell/navigation.js` | PASSWORD_RECOVERY、切换清词 | 登录与筛选 |
+| V2.2 动态首页 | `src/shell/home.js` | 当日纪念日、旅行背景、那年今日 | 首页 |
+| V2.2 底栏及排序 | `styles/life.css`、src/shell/navigation.js | 移动菜单、按评分日期排序、统一封面 | 390px |
 | 旅行地图 | `src/collections/travel/map.js` | `initMap()`；OSM 瓦片、有效零坐标、选点草稿 | `styles/travel-map.css`、`tests/travel-map.mjs` |
 | 旅行日期区间 / 多酒店 | `src/collections/travel/editor.js` | `setupTravelEditor()`；表单提交仍在收藏编辑器统一校验 | `tests/details-and-music.mjs`、`tests/ui-parity.mjs` |
 | 旅行相册 | `src/collections/travel/gallery.js` | `uploadTravelPhotos()`、`removeTravelPhoto()`；含封面最多十张；通过原编辑 RPC 保存 URL | `tests/details-and-music.mjs` |
