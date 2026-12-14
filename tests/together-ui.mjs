@@ -33,6 +33,7 @@ const db = {
       select() {
         return this;
       },
+      is(key,value){filters.push(row=>row[key]==value);return this},
       eq(key, value) {
         filters.push(row => row[key] === value);
         return this;
@@ -290,7 +291,7 @@ try {
   await tick();
   assert.equal(tables.milestones.length, 1);
   assert.equal(tables.milestones[0].is_relationship, true);
-  // 满瓶高度和禁用按钮。
+  // 第一瓶保留 100 颗，下一次添加开启新瓶。
   tables.mood_entries = Array.from({
     length: 100
   }, (_, i) => ({
@@ -307,9 +308,15 @@ try {
   $('#milestoneDialog').close();
   api.openMoodPage('sad');
   assert.equal(document.querySelector('[data-stars="sad"]').parentElement.querySelector('.star-fallback').textContent.length, 100);
-  assert(document.querySelector('[data-compose="sad"]').disabled);
+  assert(!document.querySelector('[data-compose="sad"]').disabled);
   api.openMoodComposer('sad');
-  assert($('#moodSubmit').disabled);
+  assert(!$('#moodSubmit').disabled);
+  tables.mood_entries.unshift({...tables.mood_entries[0],id:'next'});
+  await api.loadTogether();
+  assert.equal($('#volume').options.length,2);
+  assert.equal($('#moodHistoryList').children.length,1);
+  $('#volume').value='1';$('#volume').onchange();
+  assert.equal($('#moodHistoryList').children.length,100);
   await login(C);
   assert($('#togetherNav').hidden);
   assert($('#messageButton').hidden);

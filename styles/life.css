@@ -1,0 +1,32 @@
+header .search[hidden]{display:none}
+.map-info{position:absolute;right:12px;top:12px;background:#191a20ee;color:var(--accent);padding:8px 12px;border-radius:18px;z-index:550;pointer-events:none;font-size:12px}
+.detail-toolbar{flex-wrap:wrap}
+#journalBody .story {display:grid;gap:7px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:13px;text-align:left;padding:16px;margin:8px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.story small,.year-book p:first-child,#dock .new-mail {color:var(--accent)}
+.story img{max-width:100%}
+.year-book {padding:18px 26px;background:linear-gradient(130deg,#35303a,#1c242a);border-radius:16px}
+.year-book p:first-child {font:30px Georgia,serif}
+.journal-filters {display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.journal-filters select,#volume {width:auto;max-width:100%;padding:10px;border-radius:10px;background:var(--panel);color:inherit}
+#dock { display:none }
+.scene-img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.42)}
+.scene {margin-top:18px;background:#14131985;border:1px solid #fff4;border-radius:20px;font-size:12px;padding:7px 13px}
+.sorter {display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:12px 0;color:#bdbbc5}
+.sorter select {width:auto;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.card .poster:after {display:none}
+.hero h1 {overflow-wrap:anywhere}
+@media(max-width:750px){
+ body.signed-in #dock {display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;inset-inline:0;z-index:40;background:#1b1c22f7;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-top:1px solid #ffffff18}
+ #dock button {background:none;border:none;min-height:44px;font-size:14px}
+ #dock button[data-target="add"] {color:var(--accent);font-size:26px}
+ body.signed-in aside> :is(#nav,.logo,#togetherNav,.listnav,.aside-bottom,.aside-label){display:none}
+ body.signed-in aside {padding:8px 14px}
+ #peopleArea {margin:0}
+ body.signed-in main {padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+ header #add {display:none}
+ body.signed-in header .search {flex:1 1 90px;min-width:0}
+ header .search input {min-width:0}
+ body.signed-in header{min-height:60px;padding:8px 0}
+ .hero {margin:14px 0;padding:24px;min-height:220px}
+ #dock button:has(.unread-badge:not([hidden])) {color:var(--accent)}
+}

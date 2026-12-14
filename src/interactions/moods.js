@@ -26,11 +26,11 @@ export function createInteractionsMoods(app) {
     $("#moodTitle").textContent =
       kind === "happy" ? "放入好心情" : "放入坏心情";
     $("#moodCount").textContent =
-      `${entries.length} / 100 颗星星 · ${unread} 条未读`;
-    $("#moodSubmit").disabled = store.together.busy || entries.length >= 100;
+      `${entries.length%100} / 100 颗星星 · ${unread} 条未读`;
+    $("#moodSubmit").disabled = store.together.busy;
     $("#moodFull").textContent =
-      entries.length >= 100
-        ? "瓶子已满，原有心情会一直保留。"
+      entries.length && entries.length%100===0
+        ? "上一个瓶子已封存，这颗星将放入新瓶。"
         : "一份心情，一颗星星。只分享，不设置聊天或回复。";
   }
   async function readMood(id) {

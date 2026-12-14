@@ -8,6 +8,7 @@ import {
   genreSuggestions,
   hasProgress,
   progressValue,
+  isoDay,
   normalizeItem,
   img,
 } from './model.js';
@@ -109,6 +110,10 @@ export function createCollectionsEditor(app) {
             : c === 'intimacy'
               ? `<div class="formgrid">${field('place', '地点', 'text', r.place || '')}${field('brand', '套套品牌', 'text', r.brand || '')}</div>`
               : '';
+      if(c==='game'||c==='film'){
+        $('#extra').innerHTML=field('startedOn','首次观看 / 游玩','date',isoDay(r.startedOn))+field('finishedOn','完成日期','date',isoDay(r.finishedOn))+field('replays','重温次数','number',Math.max(0,Math.floor(Number(r.replays)||0)));
+        $('[name=replays]').min='0';
+      }
       if (c === 'travel') app.actions.setupTravelEditor(r);
       if (c === 'music') app.actions.setupMusicImport();
     }
@@ -194,7 +199,7 @@ export function createCollectionsEditor(app) {
     });
     $('#delete').onclick = async () => {
       if (store.writeBusy || !store.cloudUser || !store.editing) return;
-      if (!confirm('确定删除这条共享记录？对方也会同步删除。')) return;
+      if (!confirm('移入双方可见的回收站？30 天内可恢复。')) return;
       const epoch = store.cloudEpoch,
         id = store.editing;
       store.writeBusy = true;
@@ -223,6 +228,8 @@ export function createCollectionsEditor(app) {
       data.genres = parseGenres(data.genres);
       if (data.cat === 'travel') {
         try {
+          data.stops = JSON.parse(data.stopsJSON||'[]');
+          delete data.stopsJSON;
           data.hotels = JSON.parse(data.hotelsJSON || '[]');
         } catch {
           toast('酒店信息无效，请重新填写');
@@ -270,6 +277,9 @@ export function createCollectionsEditor(app) {
       const epoch = store.cloudEpoch,
         id = store.editing,
         expected = store.editingExpectedContent;
+      const imageField=$('[name=image]'), previous=store.records.find(x=>x.id===id);
+      if(imageField && data.image===imageField.dataset.original)data.thumb=imageField.dataset.thumb;
+      else if(previous?.image===data.image)data.thumb=previous.thumb;
       delete data.id;
       store.writeBusy = true;
       const save = $('#form button[type=submit]');

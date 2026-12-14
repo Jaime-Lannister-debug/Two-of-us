@@ -20,7 +20,7 @@ export function createDataItems(app) {
       for (let start = 0; ; start += 500) {
         const { data, error } = await store.cloud
           .from('shared_items')
-          .select('id,content,shared_id,created_by,created_at')
+          .select('id,content,shared_id,created_by,created_at,updated_at')
           .eq('shared_id', app.config.SHARED_ID)
           .order('created_at', {
             ascending: true,
@@ -45,7 +45,7 @@ export function createDataItems(app) {
       store.records = rows.map(decodeRow);
       store.listLoading = false;
       app.actions.render();
-      cloudMessage('共享列表已更新');
+      cloudMessage('已同步 · '+new Date().toTimeString().slice(0,5));
     } catch (error) {
       if (epoch === store.cloudEpoch && version === store.loadVersion) {
         store.listLoading = false;
@@ -87,7 +87,18 @@ export function createDataItems(app) {
     if (error) throw error;
     if (!data.length) throw new Error('这条记录已删除，或你没有删除权限。');
   }
+  function syncItem(event) {
+    if(!store.cloudUser)return;
+    const row=event?.new;
+    if(store.listLoading || !row?.id || typeof row.content!=='string' || row.shared_id!==app.config.SHARED_ID)
+      return loadSharedItems();
+    if(store.rawRows.get(row.id)?.content===row.content)return;
+    store.rawRows.set(row.id,row);
+    store.records=[...store.rawRows.values()].sort((a,b)=>a.created_at.localeCompare(b.created_at)||a.id.localeCompare(b.id)).map(decodeRow);
+    if(!window.location.hash || app.actions.detailId()===row.id)app.actions.render();
+  }
   return {
+    syncItem,
     loadSharedItems,
     saveSharedItem,
     deleteSharedItem,

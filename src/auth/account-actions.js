@@ -4,34 +4,7 @@ import { friendlyError } from "../core/errors.js";
 export function createAuthAccountActions(app) {
   const store = app.state;
   function initAccountActions() {
-    $("#exportBackup").onclick = () => {
-      if (!store.cloudUser) return;
-      const blob = new Blob(
-        [
-          JSON.stringify(
-            {
-              version: 1,
-              shared_id: app.config.SHARED_ID,
-              exported_at: new Date().toISOString(),
-              items: store.records,
-            },
-            null,
-            2,
-          ),
-        ],
-        {
-          type: "application/json",
-        },
-      );
-      const url = URL.createObjectURL(blob),
-        a = document.createElement("a");
-      a.href = url;
-      a.download =
-        "two-of-us-" + new Date().toISOString().slice(0, 10) + ".json";
-      a.click();
-      app.timers.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      toast("已导出当前已加载记录，备份可能包含私密内容");
-    };
+    app.actions.initCenter();
     $("#inviteSpace").hidden = app.config.ACCESS_MODE !== "members";
     $("#joinSpace").hidden = app.config.ACCESS_MODE !== "members";
     $("#inviteSpace").onclick = async () => {

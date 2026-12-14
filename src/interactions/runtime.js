@@ -27,6 +27,7 @@ export function createInteractionsRuntime(app) {
       const dialog = $("#" + id);
       if (dialog?.open) dialog.close();
     }
+    if($("#journal")?.open)$("#journal").close();
     updateTogetherBadges();
     if (app.actions.isMoodPage() || app.actions.isMilestonePage()) {
       $("#content").innerHTML = '<p class="empty">请先登录并加入共享空间。</p>';
@@ -91,6 +92,16 @@ export function createInteractionsRuntime(app) {
             );
         });
   }
+  async function moodPages(){
+    const data=[];
+    for(let start=0;;start+=500){
+      const page=await store.cloud.from("mood_entries").select("id,kind,content,created_by,created_at")
+        .eq("shared_id",app.config.SHARED_ID).order("created_at",{ascending:false}).order("id",{ascending:false}).range(start,start+499);
+      if(page.error) throw page.error;
+      data.push(...page.data);
+      if(page.data.length<500)return {data};
+    }
+  }
   async function loadTogether(
     options = {
       milestones: true,
@@ -114,19 +125,10 @@ export function createInteractionsRuntime(app) {
         return;
       }
       store.together.member = true;
+      app.actions.remindBackup();
       updateTogetherBadges();
       const [moods, notifications, milestones] = await Promise.all([
-        store.cloud
-          .from("mood_entries")
-          .select("id,kind,content,created_by,created_at")
-          .eq("shared_id", app.config.SHARED_ID)
-          .order("created_at", {
-            ascending: false,
-          })
-          .order("id", {
-            ascending: false,
-          })
-          .limit(200),
+        moodPages(),
         app.actions.allNotifications(),
         options.milestones
           ? app.actions.allMilestones()
@@ -135,17 +137,13 @@ export function createInteractionsRuntime(app) {
       if (moods.error) throw moods.error;
       if (milestones?.error) throw milestones.error;
       const ids = (moods.data || []).map((m) => m.id);
-      const reads = ids.length
-        ? await store.cloud
-            .from("mood_reads")
-            .select("mood_id")
-            .eq("user_id", uid)
-            .in("mood_id", ids)
-        : {
-            data: [],
-            error: null,
-          };
-      if (reads.error) throw reads.error;
+      const reads={data:[]};
+      for(let i=0;i<ids.length;i+=100){
+        if(epoch!==store.cloudEpoch||version!==store.together.version)return;
+        const page=await store.cloud.from("mood_reads").select("mood_id").eq("user_id",uid).in("mood_id",ids.slice(i,i+100));
+        if(page.error)throw page.error;
+        reads.data.push(...page.data);
+      }
       if (epoch !== store.cloudEpoch || version !== store.together.version)
         return;
       store.together.moods = moods.data || [];
@@ -153,6 +151,7 @@ export function createInteractionsRuntime(app) {
       store.together.reads = new Set((reads.data || []).map((r) => r.mood_id));
       if (milestones) store.together.milestones = milestones.data || [];
       store.together.ready = true;
+      if(store.cloud.auth)void app.actions.checkMail();
       store.together.error = "";
       updateTogetherBadges();
       app.actions.refreshMilestoneHome();

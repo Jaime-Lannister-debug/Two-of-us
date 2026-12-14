@@ -9,6 +9,10 @@ export function createShellNavigation(app) {
       "",
       window.location.pathname + window.location.search,
     );
+    app.timers.clearTimeout(store.searchDebounce);
+    store.query = $("#search").value = "";
+    store.diaryOpen=false;
+    store.order="";
     store.page = p;
     store.filter = "全部";
     store.genreFilter = "";
@@ -20,6 +24,7 @@ export function createShellNavigation(app) {
     return new URLSearchParams(window.location.hash.slice(1)).get("item");
   }
   function openDetails(id) {
+    store.returnY=window.scrollY;
     void app.actions.markItemRead(id);
     window.location.hash = "item=" + encodeURIComponent(id);
   }
@@ -30,8 +35,35 @@ export function createShellNavigation(app) {
       window.location.pathname + window.location.search,
     );
     app.actions.render();
+    if(store.returnY) window.scrollTo(0,store.returnY);
   }
   function initNavigation() {
+    app.events.listen(document,"visibilitychange",()=>{
+      if(document.hidden&&store.diaryOpen){
+        store.diaryOpen=false;
+        if($("#photoLightbox")?.open)$("#photoLightbox").close();
+        app.actions.render();
+      }
+    });
+    const sheet=$("#mobileSheet");
+    $("#dock").onclick=e=>{
+      const {target,panel}=e.target.dataset;
+      if(target==="home")return go("home");
+      if(target){ e.stopPropagation();document.getElementById(target)?.click();return; }
+      if(!panel)return;
+      const host=sheet.querySelector(".social-actions");
+      host.replaceChildren();
+      const ids=panel==="collections"?["film","music","game","wish","doing","done"]:["travel","intimacy","milestonesNav","moodBottles","journalNav"];
+      for(const id of ids){
+        const original=document.getElementById(id)||$(`[data-page="${id}"],[data-list="${id}"]`);
+        if(!original||original.closest("[hidden]"))continue;
+        const b=document.createElement("button");
+        b.className="btn secondary";b.textContent=original.textContent.trim();
+        b.onclick=()=>{sheet.close();original.click()};
+        host.append(b);
+      }
+      sheet.showModal();
+    };
     $("#nav").innerHTML = Object.entries(cats)
       .map(
         ([k, v]) =>

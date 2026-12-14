@@ -31,6 +31,19 @@
 | 游戏时长 / 电视剧集数 | `src/collections/progress.js` | `progressCard()`、`setupProgressEditor()`；游戏只用小时标尺，电视剧保留集数 | `tests/details-and-music.mjs`、`tests/ui-parity.mjs` |
 | 亲密日历 | `src/collections/calendar.js` | `calendar()`；月份与日期筛选由收藏列表协调 | `tests/ui-parity.mjs` |
 | 条目详情 / 查看大图 | `src/collections/details.js`、`src/collections/details-template.js` | `renderDetail()`、`bindDetailImages()`；hash 由导航模块管理 | `tests/details-and-music.mjs`、`tests/ui-parity.mjs` |
+| V2.1 备份与回收站 | `src/data/center.js`、`supabase/10-life.sql` | initCenter，成员快照、Excel CSV、照片另存、补缺与恢复 | tests/life-db.mjs |
+| V2.1 重设密码与搜索 | `src/auth/controller.js`、`src/shell/navigation.js` | PASSWORD_RECOVERY、切换清词 | 登录与筛选 |
+| V2.2 动态首页 | `src/shell/home.js` | 当日纪念日、旅行背景、那年今日 | 首页 |
+| V2.2 底栏及排序 | `styles/life.css`、src/shell/navigation.js | 移动菜单、按评分日期排序、统一封面 | 390px |
+| V2.3 缩略图与同步 | src/media/covers.js、src/data/items.js | 新封面双图、实时增改、删除重查 | cover-upload |
+| V2.3 满瓶归档 | src/interactions/moods-page.js、supabase/10-life.sql | 每百颗封存，随机展开 | together-ui |
+| V2.3 进度和地图 | src/collections/details.js、src/collections/travel/map.js | 详情快捷推进、地点数与图卡 | details-and-music |
+| V3.0 时光轴、年报、未来信 | `src/interactions/journal.js`、supabase/10-life.sql | initJournal、life_mail，收件人和北京时间校验 | tests/life-db.mjs |
+| 月预算与结算、重复记账 | `src/ledger/planning.js`、src/ledger/editor.js | 月报、上月模板与旅行关联 | life-db |
+| 双人评分 | `src/collections/reviews.js` | 详情页、life_rate | life-db |
+| 本机日记 PIN | `src/shell/diary.js` | 仅本机遮挡，非云端访问控制 | 日记入口 |
+| 日记遮挡、随机电影与重温日期 | src/collections/list.js、src/collections/editor.js | 切后台重新遮挡、详情与编辑 | UI 回归 |
+| 旅行城市与途经站 | `src/collections/travel/stops.js` | stopsEditor、地图虚线、Open-Meteo | 旅行表单 |
 | 旅行地图 | `src/collections/travel/map.js` | `initMap()`；OSM 瓦片、有效零坐标、选点草稿 | `styles/travel-map.css`、`tests/travel-map.mjs` |
 | 旅行日期区间 / 多酒店 | `src/collections/travel/editor.js` | `setupTravelEditor()`；表单提交仍在收藏编辑器统一校验 | `tests/details-and-music.mjs`、`tests/ui-parity.mjs` |
 | 旅行相册 | `src/collections/travel/gallery.js` | `uploadTravelPhotos()`、`removeTravelPhoto()`；含封面最多十张；通过原编辑 RPC 保存 URL | `tests/details-and-music.mjs` |

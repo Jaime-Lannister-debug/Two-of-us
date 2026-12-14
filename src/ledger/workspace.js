@@ -4,6 +4,7 @@ import { ledgerData } from "./data.js";
 import { ledgerEditor } from "./editor.js";
 import { ledgerReceipts } from "./receipts.js";
 import { summaryHTML, reportHTML } from "./reports.js";
+import { budgetPanel, recurringPanel } from "./planning.js";
 import { money } from "./money.js";
 export function createLedgerWorkspace(app, state) {
   const data = ledgerData(app, state),
@@ -151,12 +152,14 @@ export function createLedgerWorkspace(app, state) {
     if (!host) return;
     if (state.view !== "entries") {
       host.innerHTML = reportHTML(state.report, state, label);
+      if(state.view==="month")void budgetPanel(host,state,data);
       $("#ledgerPagination").innerHTML = "";
       return;
     }
     host.innerHTML =
       summaryHTML(state.summary, label, "当前完整筛选结果") +
       `<div class="ledger-entry-list">${state.entries.map((e) => `<button class="ledger-entry" data-ledger-entry="${esc(e.id)}"><span><b>${esc(e.description)}</b><small>${esc(e.occurred_on)} · ${esc(e.category_name)}${e.subcategory_name ? " / " + esc(e.subcategory_name) : ""} · ${e.scope === "shared" ? "一起消费" : "各自消费"} · ${{ self: "自己消费", romance: "恋爱消费" }[e.purpose] || "未分类"}</small><small>${e.kind === "expense" ? "付款" : "收款"}：${esc(label(e.payer_user_id))} · 记账：${esc(label(e.created_by))} · ${esc(new Date(e.created_at).toLocaleString("zh-CN"))}${e.receipt_key ? " · 有凭证" : ""}</small></span><strong class="${e.kind}">${e.kind === "expense" ? "-" : "+"}${money(e.amount_minor)}</strong></button>`).join("") || '<p class="empty">当前筛选条件下没有账目。点击「记一笔」开始记录。</p>'}</div>`;
+    if(app.state.cloud?.from && state.active)void recurringPanel(host,state,app,editor);
     for (const b of host.querySelectorAll("[data-ledger-entry]"))
       b.onclick = () =>
         editor.detail(

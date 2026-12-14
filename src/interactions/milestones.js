@@ -5,6 +5,7 @@ import {
   localDay,
   dayIndex,
 } from "../core/dates.js";
+import {homeBanner,bindScene} from "../shell/home.js";
 import { esc, $ } from "../core/dom.js";
 export function createInteractionsMilestones(app) {
   const store = app.state;
@@ -15,12 +16,20 @@ export function createInteractionsMilestones(app) {
         Number(b.is_relationship) - Number(a.is_relationship) ||
         nextMilestoneDay(a) - nextMilestoneDay(b),
     );
-    const first = sorted[0];
-    return `<section class="milestone-home"><div class="heading"><h2>♡ 我们的纪念日</h2><button id="manageMilestones" class="btn secondary" type="button" ${store.together.ready ? "" : "disabled"}>查看全部纪念日 →</button></div><div class="milestone-summary"><strong>${store.together.ready ? esc(first ? milestoneCaption(first) : "收藏值得记住的日子") : "正在读取纪念日…"}</strong><span class="subtitle">${store.together.ready ? `共 ${sorted.length} 个纪念日 · 已移至独立板块` : esc(store.together.error || "")}</span></div></section>`;
+    const first = sorted.find(m=>!m.is_relationship && nextMilestoneDay(m)>=dayIndex(localDay()));
+    return `<section class="milestone-home"><div class="heading"><h2>♡ 我们的纪念日</h2><button id="manageMilestones" class="btn secondary" type="button" ${store.together.ready ? "" : "disabled"}>查看全部纪念日 →</button></div><div class="milestone-summary"><strong>${store.together.ready ? esc(first ? first.title+" · "+milestoneCaption(first) : "查看活动、照片和感想") : "正在读取纪念日…"}</strong><span class="subtitle">${store.together.ready ? `共 ${sorted.length} 个纪念日` : esc(store.together.error || "")}</span></div></section>`;
   }
   function refreshMilestoneHome() {
     const host = $("#milestoneHome");
     if (host) {
+      const hero=$(".hero");
+      if(hero){
+        const records=store.records.filter(r=>r.cat!=="intimacy").reverse();
+        const template=document.createElement("template");
+        template.innerHTML=homeBanner(app,records);
+        hero.replaceWith(template.content.firstElementChild);
+        bindScene(app,records);
+      }
       host.innerHTML = milestoneHome();
       const button = $("#manageMilestones");
       if (button) button.onclick = () => app.actions.openMilestonePage();
@@ -166,7 +175,7 @@ export function createInteractionsMilestones(app) {
     if (
       !app.actions.memberFeature() ||
       store.together.busy ||
-      !confirm("删除这条纪念日及其全部纪念记录？照片原文件不会随之删除。")
+      !confirm("纪念日及其记录将移入回收站，30 天内可恢复。照片原文件不会删除。")
     )
       return;
     const epoch = store.cloudEpoch;

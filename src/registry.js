@@ -42,7 +42,11 @@ export const featureTemplates = [
   { id: "photoLightbox", html: template5 },
 ];
 
+import { createCenter } from './data/center.js';
+import { createJournal } from './interactions/journal.js';
 export const featureModules = [
+  {id:'interactions/journal',create:createJournal},
+  {id:'data/center',create:createCenter},
   { id: "interactions/milestone-memories", create: createMilestoneMemories },
   { id: "ledger/controller", create: createLedgerController },
   { id: "interactions/milestones-page", create: createMilestonesPage },

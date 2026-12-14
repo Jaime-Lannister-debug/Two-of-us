@@ -52,6 +52,16 @@ export function createMediaCovers(app) {
         // 原表单保存逻辑会将这个输入框的值写入 data.image。
         // 只有上传成功后才替换，因此失败时保留原封面链接。
         url.value = publicUrl;
+        url.dataset.original=publicUrl;
+        url.dataset.thumb="";
+        if(file.size>350000 && window.createImageBitmap){
+          try {
+            const small=await compressTravelImage(file,560);
+            if(epoch!==store.cloudEpoch || !url.isConnected)return;
+            if(small.size < file.size)
+              url.dataset.thumb=await app.actions.uploadR2Photo(small,"preview.jpg",()=>{},epoch);
+          } catch { /* 原图已经上传，缩略图失败时列表回退到原图。 */ }
+        }
         show();
         message.textContent =
           "封面已上传。点击「保存记录」后，两个人都能看到。";
@@ -71,7 +81,7 @@ export function createMediaCovers(app) {
       }
     };
   }
-  async function compressTravelImage(file) {
+  async function compressTravelImage(file,edge=1000) {
     const address = URL.createObjectURL(file);
     try {
       const picture = new Image();
@@ -82,7 +92,7 @@ export function createMediaCovers(app) {
       });
       const scale = Math.min(
           1,
-          1000 / Math.max(picture.naturalWidth, picture.naturalHeight),
+          edge / Math.max(picture.naturalWidth, picture.naturalHeight),
         ),
         canvas = document.createElement("canvas");
       canvas.width = Math.max(1, Math.round(picture.naturalWidth * scale));

@@ -11,8 +11,8 @@ export function friendlyError(error) {
   if (/rate limit|too many requests/i.test(text))
     return '操作过于频繁，请稍后再试。';
   if (/fetch|network|load failed/i.test(text))
-    return '连接失败，请检查网络、Project URL 和 CDN 是否可访问。';
+    return '连接暂时中断，请检查网络后重试。';
   if (/row-level security|permission denied/i.test(text))
-    return '没有访问权限，请检查登录状态及数据库 RLS 策略。';
+    return '没有访问权限，请检查是否已登录并加入共享空间。';
   return text;
 }
